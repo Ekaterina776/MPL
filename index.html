@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <title>METODIKA 2.0: Принципы и Методы обучения</title>
+    <style>
+        :root {
+            --primary: #2c3e50; --accent: #e67e22;
+            --success: #27ae60; --bg: #f0f3f5; --white: #ffffff;
+            --blue: #2980b9;
+        }
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background: var(--bg); color: #2c3e50; padding: 20px; line-height: 1.6; }
+        .app-wrapper { max-width: 1100px; margin: 0 auto; background: var(--white); border-radius: 12px; box-shadow: 0 5px 25px rgba(0,0,0,0.1); overflow: hidden; }
+        
+        .header { background: var(--primary); color: white; padding: 25px; text-align: center; border-bottom: 4px solid var(--accent); }
+        .header h1 { margin: 0; font-size: 1.6rem; text-transform: uppercase; }
+        
+        .setup-box { padding: 25px; background: #f9f9f9; border-bottom: 1px solid #ddd; }
+        .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+        
+        select, textarea { width: 100%; padding: 12px; border-radius: 5px; border: 1px solid #ccc; font-size: 0.95rem; margin-top: 8px; }
+        
+        .constructor-body { padding: 25px; }
+        .stage-container { display: none; animation: fadeIn 0.4s; }
+        .stage-container.active { display: block; }
+        
+        .stage-header { font-size: 1.2rem; font-weight: bold; margin-bottom: 15px; color: var(--primary); border-left: 5px solid var(--accent); padding-left: 15px; }
+
+        .options-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+        .option-item { background: #fff; border: 1px solid #eee; padding: 15px; border-radius: 8px; cursor: pointer; transition: 0.3s; font-size: 0.9rem; border-bottom: 3px solid #eee; }
+        .option-item:hover { border-color: var(--blue); background: #f0f7ff; }
+        .option-item.selected { border-color: var(--success); background: #f1fcf4; border-bottom-color: var(--success); }
+
+        .nav-panel { display: flex; justify-content: space-between; margin-top: 30px; padding-top: 20px; border-top: 1px solid #eee; }
+        .btn { padding: 10px 25px; border-radius: 4px; border: none; cursor: pointer; font-weight: bold; transition: 0.2s; }
+        .btn-next { background: var(--blue); color: white; }
+        .btn-prev { background: #bdc3c7; color: #fff; }
+
+        #report-section { display: none; padding: 35px; }
+        .percentage { font-size: 3.5rem; font-weight: 900; color: var(--success); text-align: center; }
+        .analysis-block { background: #fafafa; border: 1px solid #e0e0e0; padding: 25px; border-radius: 10px; margin-top: 20px; }
+        .analysis-block h3 { margin-top: 0; color: var(--primary); border-bottom: 2px solid var(--accent); display: inline-block; }
+        
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+    </style>
+</head>
+<body>
+
+<div class="app-wrapper">
+    <div class="header">
+        <h1>Конструктор урока: Методы и Приемы (Казахская школа)</h1>
+    </div>
+
+    <!-- ЭКРАН НАСТРОЕК -->
+    <div id="setup-screen" class="setup-box">
+        <div class="grid-2">
+            <div>
+                <label><b>Этап изучения темы:</b></label>
+                <select id="l-type">
+                    <option value="start">Начало изучения: Знакомство и лексический базис</option>
+                    <option value="process">Продолжение: Глубокий анализ и грамматика</option>
+                    <option value="end">Заключение: Обобщение и творческий синтез</option>
+                </select>
+            </div>
+            <div>
+                <label><b>Учебная тема (Литература + Грамматика):</b></label>
+                <select id="l-theme">
+                    <option value="lermontov">М. Лермонтов «Мцыри» + Сложноподчиненные предложения</option>
+                    <option value="pushkin">А. Пушкин «Станционный смотритель» + Имя существительное (падежи)</option>
+                    <option value="folklore">Героический эпос и сказки + Степени сравнения прилагательных</option>
+                </select>
+            </div>
+        </div>
+        <button class="btn btn-next" style="width:100%; margin-top:20px" onclick="initEditor()">Спроектировать урок</button>
+    </div>
+
+    <!-- ЭКРАН КОНСТРУКТОРА -->
+    <div id="editor-screen" class="constructor-body" style="display:none;">
+        <div id="stage1" class="stage-container active">
+            <div class="stage-header">Этап 1: Организация и психологический настрой</div>
+            <div class="options-grid" id="grid1"></div>
+        </div>
+        <div id="stage2" class="stage-container">
+            <div class="stage-header">Этап 2: Актуализация и речевая разминка</div>
+            <div class="options-grid" id="grid2"></div>
+        </div>
+        <div id="stage3" class="stage-container">
+            <div class="stage-header">Этап 3: Формирование компетенций (Методы и приемы)</div>
+            <div class="options-grid" id="grid3"></div>
+        </div>
+        <div id="stage4" class="stage-container">
+            <div class="stage-header">Этап 4: Рефлексия и цифровое домашнее задание</div>
+            <div class="options-grid" id="grid4"></div>
+        </div>
+
+        <div class="nav-panel">
+            <button class="btn btn-prev" onclick="changeStage(-1)">Назад</button>
+            <button class="btn btn-next" id="next-btn" onclick="changeStage(1)">Далее</button>
+        </div>
+    </div>
+
+    <!-- ЭКРАН ОТЧЕТА -->
+    <div id="report-section">
+        <div class="percentage" id="final-pct">0%</div>
+        <div id="final-analysis"></div>
+        <button class="btn btn-next" style="width:100%; margin-top:20px" onclick="location.reload()">Перейти к новой лекции</button>
+    </div>
+</div>
+
+<script>
+const data = {
+    1: [
+        { t: "Прием «Смысловой ряд»: подбор ассоциаций к ключевому образу произведения на двух языках.", s: 10, type: "inter" },
+        { t: "Краткий рассказ учителя о культурном контексте произведения с использованием мультимедиа.", s: 10, type: "trad" },
+        { t: "Обсуждение эпиграфа, отражающего нравственную ценность текста (принцип воспитания).", s: 10, type: "inter" },
+        { t: "Мини-дискуссия: 'Почему эта тема актуальна сегодня в Казахстане?'", s: 10, type: "inter" },
+        { t: "Прием «Входной билет»: запись одного вопроса по теме на стикере.", s: 8, type: "trad" },
+        { t: "Стандартная перекличка и проверка готовности рабочих мест учащихся.", s: 4, type: "weak" },
+        { t: "Запись темы урока в тетрадь под диктовку без предварительного вступления.", s: 3, type: "weak" },
+        { t: "Длительное объяснение правил поведения на уроке (более 5 минут).", s: 2, type: "weak" },
+        { t: "Проверка домашнего задания в форме фронтального опроса без связи с новой темой.", s: 1, type: "weak" },
+        { t: "Выговор учащимся за отсутствие контурных карт или дополнительных пособий.", s: -10, type: "error" }
+    ],
+    2: [
+        { t: "Прием сопоставления: поиск грамматических эквивалентов в казахском и русском языках.", s: 10, type: "inter" },
+        { t: "Интеллект-карта: систематизация уже известных фактов о герое или части речи.", s: 10, type: "inter" },
+        { t: "Прием «Толстые и тонкие вопросы» по прочитанному фрагменту текста.", s: 10, type: "inter" },
+        { t: "Работа с опорной схемой: визуализация структуры сложного предложения или системы образов.", s: 10, type: "trad" },
+        { t: "Лингвистическая пятиминутка: работа с электронными словарями (поиск безэквивалентной лексики).", s: 10, type: "inter" },
+        { t: "Механическое повторение правила из учебника хором всем классом.", s: 3, type: "weak" },
+        { t: "Заполнение таблицы по шаблону без понимания смысла терминов.", s: 4, type: "weak" },
+        { t: "Устный опрос 'по списку' без учета уровня владения языком (нарушение доступности).", s: 2, type: "weak" },
+        { t: "Самостоятельное чтение параграфа без последующего обсуждения.", s: 2, type: "weak" },
+        { t: "Высмеивание грамматических ошибок учащихся в устной речи.", s: -15, type: "error" }
+    ],
+    3: [
+        { t: "Исследовательский метод: сравнительный анализ перевода отрывка Абаем и оригинала.", s: 12, type: "inter" },
+        { t: "Прием «Чтение с остановками»: прогнозирование сюжета и анализ поступков героев.", s: 12, type: "inter" },
+        { t: "Метод проекта: создание цифрового портрета героя с цитатной характеристикой.", s: 12, type: "inter" },
+        { t: "Грамматический практикум: конструирование предложений на основе сюжета произведения.", s: 12, type: "trad" },
+        { t: "Прием «Инсценировка»: проигрывание ключевого диалога для преодоления языкового барьера.", s: 12, type: "inter" },
+        { t: "Традиционная лекция учителя в течение 30 минут без участия учеников.", s: 5, type: "weak" },
+        { t: "Переписывание упражнения из учебника в тетрадь без творческого задания.", s: 3, type: "weak" },
+        { t: "Разбор грамматической темы на примерах, не связанных с темой литературы на уроке.", s: 4, type: "weak" },
+        { t: "Работа в парах, где один ученик выполняет всё задание за двоих.", s: 2, type: "weak" },
+        { t: "Использование устаревших методических материалов без адаптации под уровень класса.", s: 1, type: "weak" }
+    ],
+    4: [
+        { t: "Прием «Эссе-пятиминутка»: рефлексия о духовных ценностях произведения.", s: 10, type: "inter" },
+        { t: "Цифровой прием: онлайн-тест (Quizizz/Wordwall) для проверки усвоения грамматики.", s: 10, type: "inter" },
+        { t: "Творческое ДЗ: создать видео-презентацию или буктрейлер по теме.", s: 10, type: "inter" },
+        { t: "Прием «Синквейн»: краткое резюме темы урока в 5 строках.", s: 8, type: "trad" },
+        { t: "Взаимооценивание работ по критериям (формирующее оценивание).", s: 10, type: "inter" },
+        { t: "Задание: 'Выучить правило на странице 45' без пояснений.", s: 3, type: "weak" },
+        { t: "Устное прощание без подведения итогов деятельности.", s: 2, type: "weak" },
+        { t: "Сбор тетрадей на проверку без комментирования типичных ошибок.", s: 4, type: "weak" },
+        { t: "ДЗ: Переписать весь текст параграфа вручную.", s: -5, type: "error" },
+        { t: "Выставление оценок только на основе личных симпатий учителя.", s: -20, type: "error" }
+    ]
+};
+
+let curStage = 1;
+let picks = { 1: null, 2: null, 3: null, 4: null };
+
+function initEditor() {
+    document.getElementById('setup-screen').style.display = 'none';
+    document.getElementById('editor-screen').style.display = 'block';
+    render();
+}
+
+function render() {
+    for(let i=1; i<=4; i++) {
+        const grid = document.getElementById(`grid${i}`);
+        grid.innerHTML = '';
+        data[i].forEach((obj, idx) => {
+            const div = document.createElement('div');
+            div.className = 'option-item';
+            div.innerText = obj.t;
+            div.onclick = () => {
+                picks[i] = obj;
+                Array.from(grid.children).forEach(c => c.classList.remove('selected'));
+                div.classList.add('selected');
+            };
+            grid.appendChild(div);
+        });
+    }
+}
+
+function changeStage(delta) {
+    if(delta === 1 && !picks[curStage]) { alert("Выберите методический прием!"); return; }
+    document.getElementById(`stage${curStage}`).classList.remove('active');
+    curStage += delta;
+    if(curStage > 4) { analyze(); return; }
+    if(curStage < 1) curStage = 1;
+    document.getElementById(`stage${curStage}`).classList.add('active');
+    document.getElementById('next-btn').innerText = (curStage === 4) ? "Завершить" : "Далее";
+}
+
+function analyze() {
+    let score = 0;
+    let interCount = 0;
+    let errorCount = 0;
+
+    Object.values(picks).forEach(p => {
+        score += p.s;
+        if(p.type === "inter") interCount++;
+        if(p.s < 0) errorCount++;
+    });
+
+    const pct = Math.min(Math.max(Math.round((score / 44) * 100), 0), 100);
+
+    document.getElementById('editor-screen').style.display = 'none';
+    document.getElementById('report-section').style.display = 'block';
+    document.getElementById('final-pct').innerText = pct + "%";
+
+    let html = `<div class="analysis-block"><h3>ЭКСПЕРТНЫЙ КОММЕНТАРИЙ</h3><div style="text-align:justify">`;
+
+    // Анализ по лекции
+    if(pct >= 85) {
+        html += `<p><b>Великолепная системность!</b> Вы успешно соединили традиционные принципы (научность, доступность) с инновационными интерактивными методами. Ваш урок в полной мере учитывает специфику казахской школы: вы используете опору на родной язык и культурный опыт учащихся. Это путь к формированию гармоничной личности.</p>`;
+    } else if(pct >= 60) {
+        html += `<p><b>Хороший уровень.</b> Проект урока соответствует школьной программе, однако вы часто отдаете предпочтение пассивным (словесным) методам. Чтобы преодолеть языковой барьер, старайтесь чаще использовать приемы инсценировки, интеллект-карты и цифровые инструменты, описанные в лекции.</p>`;
+    } else {
+        html += `<p><b>Требуется пересмотр подходов.</b> Ваш проект опирается на устаревшие модели обучения. Принцип коммуникативной направленности не реализован — учащиеся остаются пассивными слушателями. Рекомендуем вернуться к лекции и изучить методы активизации познавательной деятельности.</p>`;
+    }
+
+    if(interCount >= 3) {
+        html += `<p><b>Методическая находка:</b> Высокая плотность интерактивных приемов гарантирует вовлеченность учащихся и снижает риск возникновения психологических барьеров в билингвальной среде.</p>`;
+    }
+    
+    if(errorCount > 0) {
+        html += `<p style="color:red"><b>Внимание:</b> Нарушены этико-педагогические принципы обучения. Помните, что урок в казахской школе должен строиться на принципах гуманизма и культуры межнационального общения.</p>`;
+    }
+
+    html += `</div></div>`;
+    document.getElementById('final-analysis').innerHTML = html;
+}
+</script>
+
+</body>
+</html>
